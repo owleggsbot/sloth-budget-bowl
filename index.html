@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#0e2a22" />
+  <meta name="description" content="Sloth Budget Bowl — a cozy, offline-first envelope budget planner you can print and share." />
+
+  <title>Sloth Budget Bowl</title>
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./assets/icon-192.png" />
+
+  <style>
+    :root{
+      --bg:#081814;
+      --panel:#0e2a22;
+      --panel2:#11352b;
+      --ink:#e9fff4;
+      --muted:#b7d9cc;
+      --bad:#ffb4b4;
+      --good:#aef2c8;
+      --accent:#7cf7c2;
+      --accent2:#ffd38a;
+      --shadow: 0 18px 60px rgba(0,0,0,.35);
+      --radius:18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--ink);
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(124,247,194,.18), transparent 55%),
+        radial-gradient(900px 500px at 90% 10%, rgba(255,211,138,.16), transparent 60%),
+        linear-gradient(180deg, #061410, var(--bg));
+      min-height:100vh;
+    }
+    a{color:var(--accent)}
+    header{
+      padding:28px 18px 10px;
+      max-width:1100px;
+      margin:0 auto;
+      display:flex;
+      gap:14px;
+      align-items:flex-start;
+      justify-content:space-between;
+    }
+    .brand{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .logo{
+      width:44px;height:44px;border-radius:14px;
+      background:linear-gradient(135deg, rgba(124,247,194,.95), rgba(255,211,138,.85));
+      box-shadow:0 14px 40px rgba(0,0,0,.35);
+      position:relative;
+      overflow:hidden;
+    }
+    .logo:after{
+      content:"";
+      position:absolute;inset:-40% -60%;
+      background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.45), transparent 55%);
+      transform:rotate(-14deg);
+    }
+    h1{margin:0;font-size:22px;letter-spacing:.2px}
+    .sub{margin:2px 0 0;color:var(--muted);font-size:13px}
+
+    .topActions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+    button, .btn{
+      border:1px solid rgba(233,255,244,.14);
+      background:rgba(14,42,34,.75);
+      color:var(--ink);
+      padding:10px 12px;
+      border-radius:14px;
+      cursor:pointer;
+      box-shadow: 0 10px 35px rgba(0,0,0,.22);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-weight:650;
+      font-size:13px;
+    }
+    button:hover{border-color:rgba(124,247,194,.35)}
+    button:active{transform:translateY(1px)}
+    button.secondary{background:rgba(17,53,43,.55)}
+    button.warn{border-color:rgba(255,180,180,.35)}
+
+    main{
+      max-width:1100px;
+      margin:0 auto;
+      padding:10px 18px 70px;
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:14px;
+    }
+    @media (min-width: 980px){
+      main{grid-template-columns: 1.2fr .8fr}
+    }
+
+    .card{
+      background:linear-gradient(180deg, rgba(14,42,34,.88), rgba(10,26,21,.86));
+      border:1px solid rgba(233,255,244,.12);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:16px;
+    }
+
+    .grid2{display:grid;grid-template-columns:1fr;gap:12px}
+    @media (min-width: 720px){
+      .grid2{grid-template-columns:1fr 1fr}
+    }
+
+    label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
+    input, select, textarea{
+      width:100%;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid rgba(233,255,244,.14);
+      background:rgba(6,20,16,.6);
+      color:var(--ink);
+      outline:none;
+    }
+    textarea{min-height:72px;resize:vertical}
+    input:focus, textarea:focus, select:focus{border-color:rgba(124,247,194,.45)}
+
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .row > *{flex:1}
+
+    .pill{
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      padding:7px 10px;
+      border-radius:999px;
+      border:1px solid rgba(233,255,244,.12);
+      background:rgba(17,53,43,.45);
+      color:var(--muted);
+      font-size:12px;
+      white-space:nowrap;
+    }
+
+    table{width:100%;border-collapse:separate;border-spacing:0 10px}
+    th{font-size:12px;color:var(--muted);text-align:left;font-weight:700;padding:0 10px}
+    td{
+      padding:10px;
+      background:rgba(17,53,43,.45);
+      border-top:1px solid rgba(233,255,244,.12);
+      border-bottom:1px solid rgba(233,255,244,.12);
+    }
+    tr td:first-child{border-left:1px solid rgba(233,255,244,.12);border-top-left-radius:14px;border-bottom-left-radius:14px}
+    tr td:last-child{border-right:1px solid rgba(233,255,244,.12);border-top-right-radius:14px;border-bottom-right-radius:14px}
+
+    .num{font-family:var(--mono);font-size:13px}
+    .right{text-align:right}
+    .good{color:var(--good)}
+    .bad{color:var(--bad)}
+
+    .tiny{font-size:12px;color:var(--muted)}
+    .hr{height:1px;background:rgba(233,255,244,.10);margin:14px 0}
+
+    .envelopeName{display:flex;gap:10px;align-items:center}
+    .dot{width:10px;height:10px;border-radius:50%;background:var(--accent)}
+
+    .toast{
+      position:fixed;left:50%;bottom:18px;transform:translateX(-50%);
+      background:rgba(10,26,21,.85);
+      border:1px solid rgba(233,255,244,.14);
+      box-shadow: 0 20px 70px rgba(0,0,0,.45);
+      padding:10px 12px;
+      border-radius:14px;
+      display:none;
+      gap:10px;
+      align-items:center;
+      max-width:min(680px, calc(100vw - 24px));
+    }
+    .toast.show{display:flex}
+
+    /* Printable sheet */
+    #printArea{display:none}
+    @media print{
+      body{background:#fff;color:#000}
+      header, main, .toast{display:none !important}
+      #printArea{display:block}
+    }
+    .printSheet{
+      font-family:var(--sans);
+      padding:24px;
+      color:#102219;
+    }
+    .printTitle{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+    .printTitle h2{margin:0;font-size:22px}
+    .printTitle .meta{font-size:12px;color:#35584a}
+    .printBoxes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+    .printBox{border:1px solid #b8d7c9;border-radius:12px;padding:12px}
+    .printBox h3{margin:0 0 8px;font-size:14px}
+    .printTable{width:100%;border-collapse:collapse}
+    .printTable th,.printTable td{border-bottom:1px solid #d7eee4;padding:6px 0;font-size:12px;text-align:left}
+    .printTable td:last-child,.printTable th:last-child{text-align:right}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true"></div>
+      <div>
+        <h1>Sloth Budget Bowl</h1>
+        <div class="sub">A cozy envelope budget planner. Offline-first. No accounts. Print + share.</div>
+      </div>
+    </div>
+
+    <div class="topActions">
+      <button id="btnShare" class="secondary" title="Copy a shareable link that contains your plan (no server).">Copy Share Link</button>
+      <button id="btnExport" class="secondary" title="Download a printable sheet (PNG).">Download Sheet PNG</button>
+      <button id="btnPrint" class="secondary" title="Print a clean budget sheet.">Print</button>
+      <button id="btnReset" class="warn" title="Clear local data.">Reset</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="row" style="justify-content:space-between">
+        <div class="pill" id="pillStatus">🦥 Slow, steady, funded.</div>
+        <div class="pill" id="pillStorage">Local-only · <span id="storageState">saved</span></div>
+      </div>
+      <div class="hr"></div>
+
+      <div class="grid2">
+        <div>
+          <label for="month">Month label</label>
+          <input id="month" placeholder="e.g., Feb 2026" />
+        </div>
+        <div>
+          <label for="income">Monthly income</label>
+          <input id="income" inputmode="decimal" placeholder="e.g., 4200" />
+        </div>
+      </div>
+
+      <div class="hr"></div>
+
+      <div class="grid2">
+        <div>
+          <label>Fixed expenses (monthly)</label>
+          <div class="tiny">These come off the top first (rent, utilities, subscriptions). Add as many as you want.</div>
+          <div class="row" style="margin-top:10px">
+            <input id="fxName" placeholder="Name (e.g., Rent)" />
+            <input id="fxAmt" inputmode="decimal" placeholder="Amount" />
+            <button id="btnFxAdd">Add</button>
+          </div>
+          <div id="fxList" class="tiny" style="margin-top:10px"></div>
+        </div>
+
+        <div>
+          <label>Envelopes (spending categories)</label>
+          <div class="tiny">Choose allocation method per envelope: percent or fixed amount.</div>
+          <div class="row" style="margin-top:10px">
+            <input id="envName" placeholder="Envelope (e.g., Groceries)" />
+            <select id="envMode">
+              <option value="percent">% of remaining</option>
+              <option value="amount">fixed amount</option>
+            </select>
+            <input id="envVal" inputmode="decimal" placeholder="e.g., 15 or 250" />
+            <button id="btnEnvAdd">Add</button>
+          </div>
+          <div id="envList" class="tiny" style="margin-top:10px"></div>
+        </div>
+      </div>
+
+      <div class="hr"></div>
+
+      <div class="grid2">
+        <div>
+          <label for="notes">Notes (optional)</label>
+          <textarea id="notes" placeholder="Anything you want to remember: bill due dates, targets, little promises to future-you."></textarea>
+        </div>
+        <div>
+          <label>Weekly pacing (optional)</label>
+          <div class="tiny">A gentle split of your envelope totals into 4 weeks. Edit if your month is weird; it’s just a suggestion.</div>
+          <div class="row" style="margin-top:10px">
+            <select id="weekMode">
+              <option value="4">4-week split</option>
+              <option value="biweekly">2 paychecks split</option>
+            </select>
+            <button id="btnRecalc">Recalculate</button>
+          </div>
+          <div id="weekPreview" style="margin-top:10px"></div>
+        </div>
+      </div>
+
+    </section>
+
+    <aside class="card">
+      <label>Budget summary</label>
+      <div class="tiny" style="margin-bottom:10px">The bowl: income → fixed expenses → remaining → envelopes. No shame. Just numbers.</div>
+
+      <div id="summary"></div>
+
+      <div class="hr"></div>
+
+      <label>Envelope allocations</label>
+      <table>
+        <thead>
+          <tr>
+            <th>Envelope</th>
+            <th>Rule</th>
+            <th class="right">Allocated</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="envTable"></tbody>
+      </table>
+
+      <div class="tiny">Tip: if you use “% of remaining,” the order matters. Drag-to-reorder is on the backlog (Trello card). For now, remove + re-add in the order you want.</div>
+
+    </aside>
+  </main>
+
+  <!-- Print-only content -->
+  <section id="printArea">
+    <div class="printSheet" id="printSheet"></div>
+  </section>
+
+  <div class="toast" id="toast"><span id="toastMsg"></span></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
